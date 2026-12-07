@@ -1061,6 +1061,14 @@ function isPending(rec) {
   return ((rec.data && rec.data.items) || []).some(function (it) { return !itemHasCopy(it); });
 }
 
+/* 統計列的「文案待補」只算還在進行的案件。
+   完稿、結案的案件卡片上照樣標「文案待補」（那是案件本身的紀錄），只是不算進上面的總數。 */
+var PENDING_COUNT_SKIP = ["完稿", "結案"];
+
+function countsAsPending(rec) {
+  return isPending(rec) && PENDING_COUNT_SKIP.indexOf(rec.status) < 0;
+}
+
 function hasError(rec) {
   if (isDeleted(rec)) return false;
   if (rec.flags && typeof rec.flags.error === "boolean") return rec.flags.error;
@@ -1614,7 +1622,7 @@ function renderAggregates() {
   [
     ["共", list.length, "筆"],
     ["逾期", list.filter(isOverdue).length, "筆"],
-    ["文案待補", list.filter(isPending).length, "筆"]
+    ["文案待補", list.filter(countsAsPending).length, "筆"]
   ].forEach(function (row) {
     var box = el("div");
     box.appendChild(document.createTextNode(row[0] + " "));
